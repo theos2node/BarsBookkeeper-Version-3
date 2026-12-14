@@ -1,9 +1,23 @@
+import { parseCommand } from '../src/cli/parser.js'
 import { isAbsolute } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { cleanEnvName, parseOptions } from '../src/commands/backbone/options.js'
 import { renderLaunchdPlist, resolveCliInvocation } from '../src/runtime/launchd.js'
 
 describe('backbone option parsing', () => {
+  it('keeps explicit empty values in place for option validation', () => {
+    const args = ['--label', '', '--cycles', '2']
+    const parsed = parseCommand(['backbone', 'run', ...args], [{
+      path: ['backbone', 'run'], usage: 'bbk backbone run', summary: 'Run', handler: async () => {},
+    }])
+    if (parsed.kind !== 'command') throw new Error('missing command')
+    expect(parsed.args).toEqual(args)
+    expect(() => parseOptions(parsed.args)).toThrow('--label_value_required')
+    expect(() => parseOptions(['--toast-file='])).toThrow('--toast-file_value_required')
+    expect(() => parseOptions(['--keep', '  '])).toThrow('--keep_value_required')
+    expect(() => parseOptions(['--horizons='])).toThrow('--horizons_value_required')
+  })
+
   it('supports equals syntax and strictly validates numeric inputs', () => {
     expect(parseOptions(['--cycles=3', '--interval-ms', '0', '--once'])).toMatchObject({
       cycles: 1,

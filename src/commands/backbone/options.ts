@@ -136,24 +136,19 @@ export const parseOptions = (args: string[]): ParsedOptions => {
     const equalsIndex = arg.indexOf('=')
     const flag = equalsIndex > 0 ? arg.slice(0, equalsIndex) : arg
     const definition = valueParsers[flag]
+    if (flag !== '--horizons' && !definition) throw new Error(`unknown_backbone_option:${arg}`)
+    const raw = equalsIndex > 0 ? arg.slice(equalsIndex + 1) : args[++index]
+    if (!raw?.trim() || (equalsIndex < 0 && raw.startsWith('--'))) {
+      throw new Error(`${flag}_value_required`)
+    }
     if (flag === '--horizons') {
-      const raw = equalsIndex > 0 ? arg.slice(equalsIndex + 1) : requireNext(args, ++index, flag)
       parsed.horizons = raw.split(',').map((item) => positiveInteger(item.trim(), flag))
       continue
     }
-    if (!definition) throw new Error(`unknown_backbone_option:${arg}`)
-
-    const raw = equalsIndex > 0 ? arg.slice(equalsIndex + 1) : requireNext(args, ++index, flag)
     Object.assign(parsed, { [definition.key]: definition.parse(raw, flag) })
   }
 
   return parsed
-}
-
-const requireNext = (args: string[], index: number, flag: string): string => {
-  const value = args[index]
-  if (!value || value.startsWith('--')) throw new Error(`${flag}_value_required`)
-  return value
 }
 
 export const cleanEnvName = (value: string): string => {

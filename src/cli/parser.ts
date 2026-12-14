@@ -6,8 +6,7 @@ export type ParsedCommand =
   | { kind: 'command'; command: CommandDefinition; args: string[] }
   | { kind: 'unknown'; input: string[] }
 
-export const parseCommand = (argv: string[], commands: CommandDefinition[]): ParsedCommand => {
-  const args = argv.filter(Boolean)
+export const parseCommand = (args: string[], commands: CommandDefinition[]): ParsedCommand => {
   if (args.length === 0 || args[0] === 'help' || args[0] === '--help' || args[0] === '-h') {
     return { kind: 'help' }
   }
