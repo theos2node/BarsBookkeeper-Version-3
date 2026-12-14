@@ -10,7 +10,14 @@ updates:
         update-types:
           - version-update:semver-major
     groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
       development-dependencies:
+        exclude-patterns:
+          - "vitest"
+          - "@vitest/*"
         dependency-type: development
 
   - package-ecosystem: github-actions
